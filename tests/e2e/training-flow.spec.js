@@ -70,3 +70,36 @@ test("genera motores y ofrece ayuda en un ejercicio compatible", async ({ page }
   await expect(page.getByLabel("Motor opcional")).toBeVisible();
   await expect(page.getByRole("button", { name: "Otro motor" })).toBeVisible();
 });
+
+test("importa y conserva un historial personal sin cuenta", async ({ page }) => {
+  await page.goto("/#/home");
+  await page.getByRole("button", { name: "Progreso" }).click();
+  await expect(page.getByRole("heading", { name: "Tus datos" })).toBeVisible();
+  const backup = {
+    format: "gimpro-local-backup",
+    version: 1,
+    sessions: [{ id: "imported-session", status: "completed", started_at: "2026-11-15T10:00:00Z" }],
+    training_events: [{
+      id: "imported-event",
+      session_id: "imported-session",
+      exercise_id: "ex-rebote-instantaneo",
+      completed_duration_seconds: 90,
+      started_at: "2026-11-15T10:00:00Z",
+      self_evaluation: null
+    }]
+  };
+  page.on("dialog", (dialog) => dialog.accept());
+  const file = {
+    name: "gimpro-historial.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backup))
+  };
+  await page.locator("#backup-file").setInputFiles(file);
+  await expect(page.getByText(/Importación terminada:/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu práctica" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/1 sesiones completadas/)).toBeVisible();
+
+  await page.locator("#backup-file").setInputFiles(file);
+  await expect(page.getByText(/2 registros ya existentes/)).toBeVisible();
+});

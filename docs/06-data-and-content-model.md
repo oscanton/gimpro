@@ -90,14 +90,28 @@ aceptados, rango de rareza y capacidad de renovar el estímulo.
 
 ## 4. Persistencia V0
 
-IndexedDB `gimpro`, versión 1:
+IndexedDB `gimpro`, versión 2:
 
 - `sessions`, clave `id`, índices `status` y `started_at`;
 - `training_events`, clave `id`, índices `session_id`, `exercise_id` y `started_at`.
+- `profile_context`, clave `key`, almacena identidad local anónima.
+
+Sesiones y eventos llevan `local_profile_id`, `record_schema_version` y `updated_at`.
+La migración v1→v2 asigna estos metadatos sin cambiar IDs ni observaciones.
+El identificador de invitado no es una credencial.
 
 `localStorage` conserva preferencias (modalidad, sonido y última duración/foco)
 y un historial acotado a 60 motores para anti-repetición. Los catálogos se
 distribuyen con la aplicación y no se copian a la base de usuario.
+
+## 4.1 Copias y futura vinculación de cuentas
+
+El archivo `gimpro-local-backup` v1 incluye sesiones, eventos, identidad
+local de origen y preferencias informativas. Importar es explícito, aditivo
+e idempotente: mantiene los UUID, omite existentes sin sobrescribirlos y
+reasigna únicamente la partición local. Las preferencias NO se aplican.
+No hay sincronización ni identidad autenticada. Un backend futuro deberá
+verificar los usuarios por sí mismo y no confiar en IDs de origen del cliente.
 
 ## 5. Autoevaluación
 

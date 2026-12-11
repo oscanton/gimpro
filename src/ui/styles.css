@@ -376,3 +376,7 @@ legend { margin-bottom: 0.65rem; color: var(--muted); font-size: 0.85rem; font-w
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Offline backup: touch-friendly actions on narrow screens. */
+.data-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.data-actions .button { flex: 1 1 10rem; }
