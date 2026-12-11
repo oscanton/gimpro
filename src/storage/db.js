@@ -42,6 +42,10 @@ async function initializeLocalProfile(database) {
   const tx = database.transaction(["profile_context", "sessions", "training_events"], "readwrite");
   const profiles = tx.objectStore("profile_context");
   let profile = await profiles.get("active");
+  if (profile?.migration_version === DB_VERSION) {
+    await tx.done;
+    return;
+  }
   if (!profile) {
     profile = {
       key: "active",
@@ -67,6 +71,8 @@ async function initializeLocalProfile(database) {
       cursor = await cursor.continue();
     }
   }
+  // The marker is committed with the backfill; interrupted upgrades retry.
+  await profiles.put({ ...profile, migration_version: DB_VERSION });
   await tx.done;
 }
 
