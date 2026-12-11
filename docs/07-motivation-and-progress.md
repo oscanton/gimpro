@@ -72,3 +72,8 @@ Reglas iniciales, sin IA:
 - alternar cuerpo y mente;
 - aumentar dificultad solo si hubo repetición o elección explícita;
 - incluir integración escénica en sesiones largas.
+
+## Implementación
+
+`src/core/progress.js` calcula tiempo y distribución por áreas desde las
+sesiones y eventos. Son métricas derivadas, no notas de calidad artística.

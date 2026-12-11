@@ -47,8 +47,15 @@ Persistencia prevista:
 - `localStorage`: preferencias pequeñas e historial acotado de motores.
 - `IndexedDB` mediante `idb`: historial, sesiones y datos con crecimiento.
 
-La base `gimpro` comienza en versión 1. Toda modificación de stores o índices
-incrementa versión y añade una migración testeada. Favoritos queda fuera de V0.
+La base `gimpro` utiliza la versión 2. La migración desde v1 crea `profile_context`,
+asigna un perfil anónimo a los históricos y conserva sus UUID.
+Toda modificación de stores o índices incrementa versión y añade una migración
+probada. Favoritos queda fuera de V0.
+
+La UI usa `src/storage/trainingRepository.js`, no IndexedDB directamente.
+`src/storage/profileContext.js` expone el perfil local, no una autenticación.
+`src/storage/backup.js` permite exportación/importación JSON y
+`src/core/progress.js` calcula estadísticas derivadas. Véase ADR-005.
 
 ## 5. PWA
 
