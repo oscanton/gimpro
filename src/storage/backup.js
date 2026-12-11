@@ -101,6 +101,9 @@ export async function importLocalBackup(input) {
     return result;
   } catch (error) {
     try { tx.abort(); } catch { /* The transaction may have already aborted. */ }
+    // Consume idb's transaction completion rejection before propagating the
+    // actionable validation error. Otherwise Vitest sees an unhandled AbortError.
+    await tx.done.catch(() => {});
     throw error;
   }
 }
