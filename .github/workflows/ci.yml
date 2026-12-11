@@ -5,10 +5,6 @@ on:
     branches: [main]
   pull_request:
 
-permissions:
-  contents: read
-  pull-requests: write
-
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -24,26 +20,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm validate:content
       - run: pnpm lint
-      - name: Unit tests
-        run: |
-          set +e
-          pnpm test > test-output.txt 2>&1
-          result=$?
-          cat test-output.txt
-          exit "$result"
-      - name: Report failed unit tests on PR (temporary diagnostics)
-        if: failure() && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          {
-            echo "### Diagnóstico provisional de tests"
-            echo '~~~'
-            tail -n 130 test-output.txt
-            echo '~~~'
-          } > test-report.md
-          gh pr comment "$PR_NUMBER" --body-file test-report.md
+      - run: pnpm test
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
