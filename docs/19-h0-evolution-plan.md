@@ -87,3 +87,7 @@ Se resolverán con inspección de contratos, pruebas y evidencia de uso, no medi
 **H0 documental:** decisiones y alcance consolidados; backlog y criterios definidos. **H0 técnico:** requiere ejecutar y registrar baseline de pruebas y validar contratos/migraciones antes de iniciar H1. Este archivo no certifica que las pruebas hayan pasado.
 
 No hay cambios funcionales ni de código en este hito.
+
+## 9. Estado posterior al benchmark (rama de desarrollo, 2026-12-13)
+
+Se propone implementar H1-01, H1-02 y una primera parte de H2 reutilizando los stores existentes, sin añadir entidades ni modificar la versión de IndexedDB: recuperar la sesión activa, persistir ejecución y evaluación pendiente durante recargas, registrar dificultad percibida y observaciones textuales opcionales, y sugerir pasos de repetición, variación o simplificación. Las recomendaciones se basan en hechos registrados y requieren elección explícita. El reto diario local opcional se adelanta desde V0.5 como experimento UX independiente, sin gamificación. La integración final en main y los resultados de CI determinarán si estos hitos se consideran entregados.

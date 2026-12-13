@@ -70,3 +70,30 @@ test("genera motores y ofrece ayuda en un ejercicio compatible", async ({ page }
   await expect(page.getByLabel("Motor opcional")).toBeVisible();
   await expect(page.getByRole("button", { name: "Otro motor" })).toBeVisible();
 });
+
+
+test("retoma una sesión tras recargar y conserva un descubrimiento", async ({ page }) => {
+  await page.goto("/#/home");
+  await page.getByRole("button", { name: "5 min" }).click();
+  await page.getByRole("button", { name: "Entréname" }).click();
+  await page.getByRole("button", { name: "Crear sesión" }).click();
+  await page.getByRole("button", { name: "Iniciar", exact: true }).click();
+  await page.reload();
+  await expect(page.getByLabel("Tiempo restante")).toBeVisible();
+  await page.goto("/#/home");
+  await page.getByRole("button", { name: "Retomar" }).click();
+  await expect(page.getByLabel("Tiempo restante")).toBeVisible();
+  await page.getByRole("button", { name: "Terminar" }).click();
+  await page.reload();
+  await expect(page.getByText("¿Cómo te resultó la dificultad? (opcional)")).toBeVisible();
+  await page.locator('input[name="perceived_difficulty"][value="4"]').check();
+  await page.getByText("Guardar un descubrimiento (opcional)").click();
+  await page.getByLabel("¿Qué te llevas de este intento?").fill("Me ayudó comenzar físicamente.");
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(page.getByText(/La dificultad fue alta/)).toBeVisible();
+  await page.getByRole("button", { name: "Continuar sesión" }).click();
+  await expect(page.getByText("Me ayudó comenzar físicamente.")).toBeVisible();
+  await page.getByRole("button", { name: "Volver a Inicio" }).click();
+  await page.getByRole("button", { name: "Progreso" }).click();
+  await expect(page.getByText("Me ayudó comenzar físicamente.")).toBeVisible();
+});

@@ -84,10 +84,10 @@ export class GimproApp {
     const sessions = await listSessions();
     const recorded = sessions.find((session) => session.id === this.activeSession?.id);
     if (recorded) this.activeSession = recorded;
-    if (!this.activeSession || this.activeSession.status !== "active") {
+    if (!this.activeSession || (this.activeSession.status !== "active" && currentRoute() !== "/summary")) {
       this.activeSession = sessions.find((session) => session.status === "active") ?? null;
     }
-    if (!this.activeSession || this.activeSession.status !== "active") {
+    if (!this.activeSession || (this.activeSession.status !== "active" && currentRoute() !== "/summary")) {
       this.run = null;
       this.pendingEvent = null;
       sessionStorage.removeItem(ACTIVE_RUN_KEY);
@@ -95,6 +95,9 @@ export class GimproApp {
       return;
     }
     sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(this.activeSession));
+    if (this.activeSession.stage === "evaluation" && !this.pendingEvent) {
+      this.activeSession.stage = "exercise";
+    }
     if (this.run && this.run.exerciseId !== this.currentPlanItem()?.exercise_id) {
       this.run = null;
       sessionStorage.removeItem(ACTIVE_RUN_KEY);
@@ -687,6 +690,7 @@ export class GimproApp {
       this.preferences = savePreferences({ durationMinutes, focus, mode });
 
       const history = await listTrainingEvents();
+      await this.discardPreviousActiveSession();
       const plan = buildSession({
         durationMinutes,
         focus,
@@ -800,6 +804,7 @@ export class GimproApp {
   async createStandaloneSession(exerciseId) {
     const exercise = findExercise(exerciseId);
     if (!exercise) return;
+    await this.discardPreviousActiveSession();
     this.activeSession = {
       id: crypto.randomUUID(),
       status: "active",
@@ -935,6 +940,17 @@ export class GimproApp {
     await this.persistActiveSession();
     const item = this.currentPlanItem();
     navigate(`/exercise/${item.exercise_id}`);
+  }
+
+  async discardPreviousActiveSession() {
+    if (this.activeSession?.status === "active") {
+      this.activeSession.status = "abandoned";
+      await saveSession(this.activeSession);
+    }
+    this.run = null;
+    this.pendingEvent = null;
+    this.contextualMotors.clear();
+    [ACTIVE_RUN_KEY, PENDING_EVENT_KEY, CONTEXT_MOTORS_KEY].forEach((key) => sessionStorage.removeItem(key));
   }
 
   resumeActiveSession() {

@@ -72,3 +72,7 @@ Reglas iniciales, sin IA:
 - alternar cuerpo y mente;
 - aumentar dificultad solo si hubo repetición o elección explícita;
 - incluir integración escénica en sesiones largas.
+
+## Benchmark de entrenamiento artístico — implementación incremental (2026-12-13)
+
+La experiencia se mejora sin crear un segundo motor de sesiones. Se incorpora recuperación de sesión activa desde IndexedDB (con estado transitorio en sessionStorage), reto local opcional de hoy, variante de progresión visible y elección explícita de repetir, variar estímulo, simplificar o aumentar dificultad. Las propuestas de dificultad son sugerencias, no cambios automáticos. La autoevaluación registra por separado dificultad percibida (1–5, `null` si se omite), respuestas observables y un descubrimiento textual opcional (máximo 240 caracteres). La práctica continúa offline. No se asigna puntuación de calidad artística.

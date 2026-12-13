@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de Gimpro se documentan en este archivo.
 
+## [Sin publicar] — 2026-12-13
+
+### Mejorado (benchmark de entrenamiento artístico)
+
+- Recuperación de sesiones activas y estados de ejercicio/evaluación entre recargas, sin duplicar intentos.
+- Dificultad percibida opcional (1–5) separada de criterios observables y pequeños descubrimientos guardados en el historial.
+- Variantes de progresión visibles durante la práctica y decisiones de repetir, variar, simplificar o subir dificultad.
+- Sugerencias locales explicables basadas en dificultad percibida e intentos previos; sin notas artísticas.
+- Reto diario opcional y estable con ejercicios existentes; sin nuevas dependencias, sin IA y offline.
+- Corrección de orden del historial en el constructor y preferencia por habilidades poco practicadas.
+
 ## [Sin publicar] — 2026-11-16
 
 ### Añadido
