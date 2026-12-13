@@ -376,3 +376,18 @@ legend { margin-bottom: 0.65rem; color: var(--muted); font-size: 0.85rem; font-w
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Benchmark UX: ciclo de práctica y feedback no evaluativo. */
+.daily-challenge { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.daily-challenge p { margin-top:.4rem; color:var(--muted); }
+.step-cue { padding:.85rem 1rem; border-radius:var(--radius-sm); background:var(--surface); }
+.segmented--five { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.field-help { margin-top:.55rem; font-size:.8rem; color:var(--muted); }
+.reflection-note { padding:1rem; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); }
+.reflection-note summary { cursor:pointer; font-weight:750; color:var(--ink); }
+.reflection-note label { margin-top:1rem; }
+.reflection-note textarea { display:block; width:100%; min-height:5rem; resize:vertical; margin-top:.5rem; padding:.7rem; border:1px solid var(--line); border-radius:var(--radius-sm); font:inherit; }
+.practice-hint { padding:1rem; border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 var(--radius-sm) var(--radius-sm) 0; }
+.discovery-card { padding:1rem; border:1px solid var(--line); background:var(--surface); border-radius:var(--radius-sm); overflow-wrap:anywhere; }
+.discovery-card p { margin-top:.4rem; }
+@media (max-width:480px) { .daily-challenge, .continuity-card { align-items:stretch; flex-direction:column; } }

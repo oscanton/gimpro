@@ -5,8 +5,11 @@ import {
   MOTOR_TYPES
 } from "../core/motors/localProvider.js";
 import { buildSession } from "../core/sessionBuilder.js";
+import { getDailyChallenge } from "../core/dailyChallenge.js";
+import { recommendNextAction } from "../core/practiceAdvice.js";
 import {
   listSessions,
+  listEventsForSession,
   listTrainingEvents,
   saveSession,
   saveTrainingEvent
@@ -16,6 +19,9 @@ import { loadMotorHistory, rememberMotors } from "../storage/motorHistory.js";
 import { currentRoute, navigate, watchRoute } from "./router.js";
 
 const ACTIVE_SESSION_KEY = "gimpro.active-session.v1";
+const ACTIVE_RUN_KEY = "gimpro.active-run.v1";
+const PENDING_EVENT_KEY = "gimpro.pending-event.v1";
+const CONTEXT_MOTORS_KEY = "gimpro.context-motors.v1";
 const MOTOR_TYPE_LABELS = Object.freeze({
   title: "Título",
   phrase: "Frase",
@@ -35,19 +41,21 @@ export class GimproApp {
     this.root = root;
     this.preferences = loadPreferences();
     this.activeSession = restoreActiveSession();
-    this.run = null;
+    this.run = restoreSnapshot(ACTIVE_RUN_KEY);
     this.timerId = null;
-    this.pendingEvent = null;
+    this.pendingEvent = restoreSnapshot(PENDING_EVENT_KEY);
+    this.savingEvaluation = false;
+    this.isFinishing = false;
     this.notice = "";
     this.updateAction = null;
     this.motorProvider = createLocalMotorProvider();
     this.motorSettings = { type: "title", rarity: 3, count: 1 };
     this.motorMode = "surprise";
     this.toolMotors = [];
-    this.contextualMotors = new Map();
+    this.contextualMotors = new Map(restoreSnapshot(CONTEXT_MOTORS_KEY) ?? []);
   }
 
-  start() {
+  async start() {
     watchRoute(() => this.render());
     window.addEventListener("gimpro:offline-ready", () => {
       this.notice = "Gimpro ya está disponible sin conexión.";
@@ -58,14 +66,53 @@ export class GimproApp {
       this.notice = "Hay una nueva versión disponible.";
       this.render();
     });
+    try {
+      await this.restoreFromDatabase();
+    } catch {
+      this.notice = "No hemos podido recuperar el historial local. Puedes seguir practicando.";
+    }
+    const route = currentRoute();
+    if (!window.location.hash || (!this.activeSession &&
+      (route.startsWith("/exercise/") || ["/evaluation", "/decision", "/summary"].includes(route)))) {
+      navigate("/home");
+    } else {
+      this.render();
+    }
+  }
 
-    if (!window.location.hash) navigate("/home");
-    else this.render();
+  async restoreFromDatabase() {
+    const sessions = await listSessions();
+    const recorded = sessions.find((session) => session.id === this.activeSession?.id);
+    if (recorded) this.activeSession = recorded;
+    if (!this.activeSession || this.activeSession.status !== "active") {
+      this.activeSession = sessions.find((session) => session.status === "active") ?? null;
+    }
+    if (!this.activeSession || this.activeSession.status !== "active") {
+      this.run = null;
+      this.pendingEvent = null;
+      sessionStorage.removeItem(ACTIVE_RUN_KEY);
+      sessionStorage.removeItem(PENDING_EVENT_KEY);
+      return;
+    }
+    sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(this.activeSession));
+    if (this.run && this.run.exerciseId !== this.currentPlanItem()?.exercise_id) {
+      this.run = null;
+      sessionStorage.removeItem(ACTIVE_RUN_KEY);
+    }
+    if (!this.activeSession.stage) {
+      const events = await listEventsForSession(this.activeSession.id);
+      const current = this.currentPlanItem();
+      this.activeSession.stage = events.some((event) => event.exercise_id === current?.exercise_id)
+        ? "decision" : "exercise";
+    }
   }
 
   async render() {
     this.stopTimer();
     const route = currentRoute();
+    if (this.run?.status === "running") {
+      this.run.remainingSeconds = Math.max(0, Math.ceil((this.run.endsAt - Date.now()) / 1000));
+    }
     const minimal = route.startsWith("/exercise/") || ["/evaluation", "/decision"].includes(route);
 
     this.root.innerHTML = `
@@ -81,7 +128,7 @@ export class GimproApp {
 
     this.bindGlobalActions();
     this.bindRouteActions(route);
-    if (this.run?.status === "running") this.resumeTimer();
+    if (route.startsWith("/exercise/") && this.run?.status === "running") this.resumeTimer();
   }
 
   async routeTemplate(route) {
@@ -100,6 +147,9 @@ export class GimproApp {
   async homeTemplate() {
     const events = await listTrainingEvents();
     const recent = events[0] ? findExercise(events[0].exercise_id) : null;
+    const interrupted = this.activeSession?.status === "active";
+    const current = interrupted ? findExercise(this.currentPlanItem()?.exercise_id) : null;
+    const daily = getDailyChallenge(exercises, new Date(), "solo");
     return `
       <section class="hero stack-xl">
         <div class="eyebrow">Gimnasio de improvisación</div>
@@ -119,6 +169,12 @@ export class GimproApp {
         <button class="button button--primary button--large" data-action="train">Entréname</button>
       </section>
 
+      ${interrupted ? `<section class="section continuity-card" aria-labelledby="resume-title">
+        <div><div class="eyebrow">Sesión interrumpida</div><h2 id="resume-title">Continúa donde estabas</h2>
+          <p>${escapeHtml(current?.name ?? "Entrenamiento en curso")}</p></div>
+        <button class="button button--secondary" data-action="resume-session">Retomar</button>
+      </section>` : ""}
+
       <section class="section stack-lg" aria-labelledby="focus-title">
         <div class="section-heading">
           <div>
@@ -130,6 +186,12 @@ export class GimproApp {
           ${focusCards()}
         </div>
       </section>
+
+      ${daily ? `<section class="section daily-challenge" aria-labelledby="daily-title">
+        <div><div class="eyebrow">Reto de hoy · opcional</div><h2 id="daily-title">${escapeHtml(daily.name)}</h2>
+        <p>${escapeHtml(daily.short_description)}</p></div>
+        <button class="button button--secondary" data-action="daily-challenge" data-exercise-id="${daily.id}">Probar reto</button>
+      </section>` : ""}
 
       <section class="section continuity-card" aria-labelledby="continue-title">
         <div>
@@ -201,6 +263,7 @@ export class GimproApp {
       );
     }
     const maximum = Math.max(...totals.values());
+    const discoveries = events.filter((event) => typeof event.discovery_note === "string" && event.discovery_note.trim()).slice(0, 3);
     return `
       <section class="page-header stack-md">
         <div class="eyebrow">Actividad local</div>
@@ -220,6 +283,10 @@ export class GimproApp {
           )
           .join("")}
       </section>
+      ${discoveries.length ? `<section class="section stack-lg" aria-labelledby="discoveries-title">
+        <h2 id="discoveries-title">Descubrimientos recientes</h2>
+        ${discoveries.map((event) => `<article class="discovery-card"><strong>${escapeHtml(findExercise(event.exercise_id)?.name ?? "Ejercicio")}</strong><p>${escapeHtml(event.discovery_note)}</p></article>`).join("")}
+      </section>` : ""}
     `;
   }
 
@@ -298,6 +365,7 @@ export class GimproApp {
         <div class="challenge-card stack-md">
           <h2>Reto</h2>
           <p>${escapeHtml(exercise.focus)}</p>
+          <p class="step-cue"><strong>Variante actual:</strong> ${escapeHtml(step.changes.join(" "))}</p>
           <ol>${exercise.instructions.map((instruction) => `<li>${escapeHtml(instruction)}</li>`).join("")}</ol>
         </div>
         ${motor ? contextualMotorTemplate(motor, exercise.id) : ""}
@@ -371,6 +439,18 @@ export class GimproApp {
                 </fieldset>`
             )
             .join("")}
+          <fieldset class="question-card">
+            <legend>¿Cómo te resultó la dificultad? (opcional)</legend>
+            <div class="segmented segmented--five">
+              ${[1, 2, 3, 4, 5].map((number) => `<label><input type="radio" name="perceived_difficulty" value="${number}"><span>${number}</span></label>`).join("")}
+            </div>
+            <p class="field-help">1 = muy fácil · 5 = muy difícil. No mide calidad artística.</p>
+          </fieldset>
+          <details class="reflection-note">
+            <summary>Guardar un descubrimiento (opcional)</summary>
+            <label for="discovery-note">¿Qué te llevas de este intento?</label>
+            <textarea id="discovery-note" name="discovery_note" maxlength="240" rows="2" placeholder="Una observación útil para practicar después"></textarea>
+          </details>
           <button class="button button--primary" type="submit">Continuar</button>
           <button class="text-button" type="button" data-action="skip-evaluation">Saltar</button>
         </form>
@@ -378,24 +458,34 @@ export class GimproApp {
     `;
   }
 
-  decisionTemplate() {
+  async decisionTemplate() {
     const item = this.currentPlanItem();
     const exercise = item ? findExercise(item.exercise_id) : null;
-    if (!exercise) return missingSessionTemplate();
+    if (!exercise || !this.activeSession) return missingSessionTemplate();
     const stepIndex = exercise.progression_steps.findIndex(
       (step) => step.id === item.progression_step_id
     );
     const nextStep = exercise.progression_steps[stepIndex + 1] ?? null;
+    const sessionEvents = await listEventsForSession(this.activeSession.id);
+    const attempts = sessionEvents.filter((event) => event.exercise_id === exercise.id)
+      .sort((left, right) => String(right.completed_at).localeCompare(String(left.completed_at)));
+    const advice = recommendNextAction({
+      perceivedDifficulty: attempts[0]?.perceived_difficulty ?? null,
+      completedAttempts: attempts.length,
+      stepIndex,
+      stepCount: exercise.progression_steps.length,
+      canVary: Boolean(exercise.motor_policy?.refreshable)
+    });
     return `
       <section class="decision stack-xl">
         <div class="completion-mark" aria-hidden="true">✓</div>
-        <div>
-          <div class="eyebrow">Ejercicio completado</div>
-          <h1>${escapeHtml(exercise.name)}</h1>
-        </div>
+        <div><div class="eyebrow">Ejercicio completado</div><h1>${escapeHtml(exercise.name)}</h1></div>
+        <p class="practice-hint">${escapeHtml(advice.message)}</p>
         <button class="button button--primary button--large" data-action="continue-session">Continuar sesión</button>
-        <div class="action-grid">
-          <button class="button button--secondary" data-action="repeat-exercise">Repetir</button>
+        <div class="action-grid" aria-label="Opciones de práctica">
+          <button class="button button--secondary" data-action="repeat-exercise">Repetir igual</button>
+          ${exercise.motor_policy?.refreshable ? '<button class="button button--secondary" data-action="vary-exercise">Variar estímulo</button>' : ""}
+          ${stepIndex > 0 ? '<button class="button button--secondary" data-action="simpler-exercise">Más sencillo</button>' : ""}
           ${nextStep ? `<button class="button button--secondary" data-action="harder-exercise">Más difícil: ${escapeHtml(nextStep.label)}</button>` : ""}
         </div>
       </section>
@@ -411,6 +501,7 @@ export class GimproApp {
       0
     );
     const areas = [...new Set(sessionEvents.map((event) => findExercise(event.exercise_id)?.training_area).filter(Boolean))];
+    const discoveries = sessionEvents.filter((event) => event.discovery_note);
     return `
       <section class="summary stack-xl">
         <div class="completion-mark" aria-hidden="true">✓</div>
@@ -427,6 +518,9 @@ export class GimproApp {
             })
             .join("")}
         </div>
+        ${discoveries.length ? `<section class="stack-md"><h2>Descubrimientos de la sesión</h2>
+          ${discoveries.map((event) => `<p class="discovery-card">${escapeHtml(event.discovery_note)}</p>`).join("")}
+        </section>` : ""}
         <button class="button button--primary button--large" data-action="finish-session">Volver a Inicio</button>
       </section>
     `;
@@ -468,6 +562,7 @@ export class GimproApp {
       history: loadMotorHistory()
     });
     this.contextualMotors.set(exercise.id, motor);
+    sessionStorage.setItem(CONTEXT_MOTORS_KEY, JSON.stringify([...this.contextualMotors]));
     rememberMotors([motor]);
   }
 
@@ -520,6 +615,8 @@ export class GimproApp {
         navigate("/session/setup");
       });
     });
+    this.root.querySelector('[data-action="resume-session"]')?.addEventListener("click", () => this.resumeActiveSession());
+    this.root.querySelector('[data-action="daily-challenge"]')?.addEventListener("click", (event) => this.createStandaloneSession(event.currentTarget.dataset.exerciseId));
     this.root.querySelector('[data-action="repeat-recent"]')?.addEventListener("click", (event) => {
       this.createStandaloneSession(event.currentTarget.dataset.exerciseId);
     });
@@ -604,6 +701,7 @@ export class GimproApp {
         started_at: new Date().toISOString(),
         completed_at: null,
         current_index: 0,
+        stage: "exercise",
         catalog_version: CATALOG_VERSION,
         ...plan
       };
@@ -625,6 +723,7 @@ export class GimproApp {
         endsAt: Date.now() + exercise.estimated_duration_seconds * 1000,
         remainingSeconds: exercise.estimated_duration_seconds
       };
+      sessionStorage.setItem(ACTIVE_RUN_KEY, JSON.stringify(this.run));
       this.render();
     });
     this.root.querySelector('[data-action="pause-timer"]')?.addEventListener("click", () => this.toggleTimer());
@@ -647,9 +746,31 @@ export class GimproApp {
 
   bindDecision() {
     this.root.querySelector('[data-action="continue-session"]')?.addEventListener("click", () => this.continueSession());
-    this.root.querySelector('[data-action="repeat-exercise"]')?.addEventListener("click", () => {
+    this.root.querySelector('[data-action="repeat-exercise"]')?.addEventListener("click", async () => {
       const item = this.currentPlanItem();
-      if (item) navigate(`/exercise/${item.exercise_id}`);
+      if (!item) return;
+      this.activeSession.stage = "exercise";
+      await this.persistActiveSession();
+      navigate(`/exercise/${item.exercise_id}`);
+    });
+    this.root.querySelector('[data-action="vary-exercise"]')?.addEventListener("click", async () => {
+      const item = this.currentPlanItem();
+      const exercise = item ? findExercise(item.exercise_id) : null;
+      if (!exercise?.motor_policy?.refreshable) return;
+      await this.refreshContextualMotor(exercise);
+      this.activeSession.stage = "exercise";
+      await this.persistActiveSession();
+      navigate(`/exercise/${exercise.id}`);
+    });
+    this.root.querySelector('[data-action="simpler-exercise"]')?.addEventListener("click", async () => {
+      const item = this.currentPlanItem();
+      const exercise = item ? findExercise(item.exercise_id) : null;
+      const index = exercise?.progression_steps.findIndex((step) => step.id === item.progression_step_id) ?? -1;
+      if (!item || index <= 0) return;
+      item.progression_step_id = exercise.progression_steps[index - 1].id;
+      this.activeSession.stage = "exercise";
+      await this.persistActiveSession();
+      navigate(`/exercise/${exercise.id}`);
     });
     this.root.querySelector('[data-action="harder-exercise"]')?.addEventListener("click", async () => {
       const item = this.currentPlanItem();
@@ -659,6 +780,7 @@ export class GimproApp {
       const next = exercise.progression_steps[current + 1];
       if (!next) return;
       item.progression_step_id = next.id;
+      this.activeSession.stage = "exercise";
       await this.persistActiveSession();
       navigate(`/exercise/${item.exercise_id}`);
     });
@@ -667,7 +789,10 @@ export class GimproApp {
   bindSummary() {
     this.root.querySelector('[data-action="finish-session"]')?.addEventListener("click", () => {
       this.activeSession = null;
-      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+      this.run = null;
+      this.pendingEvent = null;
+      this.contextualMotors.clear();
+      [ACTIVE_SESSION_KEY, ACTIVE_RUN_KEY, PENDING_EVENT_KEY, CONTEXT_MOTORS_KEY].forEach((key) => sessionStorage.removeItem(key));
       navigate("/home");
     });
   }
@@ -681,6 +806,7 @@ export class GimproApp {
       started_at: new Date().toISOString(),
       completed_at: null,
       current_index: 0,
+      stage: "exercise",
       catalog_version: CATALOG_VERSION,
       seed: crypto.randomUUID(),
       duration_minutes: Math.ceil(exercise.estimated_duration_seconds / 60),
@@ -730,14 +856,16 @@ export class GimproApp {
       this.run.lastResumedAt = Date.now();
       this.run.endsAt = Date.now() + this.run.remainingSeconds * 1000;
     }
+    sessionStorage.setItem(ACTIVE_RUN_KEY, JSON.stringify(this.run));
     this.render();
   }
 
-  finishExercise() {
-    if (!this.run || !this.activeSession) return;
+  async finishExercise() {
+    if (!this.run || !this.activeSession || this.isFinishing) return;
+    this.isFinishing = true;
     const item = this.currentPlanItem(this.run.exerciseId);
     const exercise = findExercise(this.run.exerciseId);
-    if (!item || !exercise) return;
+    if (!item || !exercise) { this.isFinishing = false; return; }
     const activeSegment = this.run.status === "running"
       ? Math.max(0, Math.round((Date.now() - this.run.lastResumedAt) / 1000))
       : 0;
@@ -753,25 +881,41 @@ export class GimproApp {
       completed_duration_seconds: Math.min(elapsed, item.planned_duration_seconds),
       skills: [exercise.primary_skill, ...exercise.secondary_skills],
       self_evaluation: null,
+      perceived_difficulty: null,
+      discovery_note: null,
       outcome: "completed",
       content_version: exercise.content_version
     };
     this.run = null;
+    sessionStorage.removeItem(ACTIVE_RUN_KEY);
+    sessionStorage.setItem(PENDING_EVENT_KEY, JSON.stringify(this.pendingEvent));
+    this.activeSession.stage = "evaluation";
+    await this.persistActiveSession();
+    this.isFinishing = false;
     navigate("/evaluation");
   }
 
   async saveEvaluation(formData) {
-    if (!this.pendingEvent) return;
+    if (!this.pendingEvent || this.savingEvaluation) return;
+    this.savingEvaluation = true;
     const exercise = findExercise(this.pendingEvent.exercise_id);
-    if (!exercise) return;
+    if (!exercise) { this.savingEvaluation = false; return; }
     this.pendingEvent.self_evaluation = Object.fromEntries(
       exercise.self_evaluation.map((criterion) => [
         criterion.id,
         formData?.get(criterion.id) ?? null
       ])
     );
+    const perceived = formData?.get("perceived_difficulty");
+    this.pendingEvent.perceived_difficulty = perceived == null ? null : Number(perceived);
+    const discovery = String(formData?.get("discovery_note") ?? "").trim().slice(0, 240);
+    this.pendingEvent.discovery_note = discovery || null;
     await saveTrainingEvent(this.pendingEvent);
     this.pendingEvent = null;
+    sessionStorage.removeItem(PENDING_EVENT_KEY);
+    this.activeSession.stage = "decision";
+    await this.persistActiveSession();
+    this.savingEvaluation = false;
     navigate("/decision");
   }
 
@@ -780,15 +924,25 @@ export class GimproApp {
     const isLast = this.activeSession.current_index >= this.activeSession.exercises.length - 1;
     if (isLast) {
       this.activeSession.status = "completed";
+      this.activeSession.stage = "summary";
       this.activeSession.completed_at = new Date().toISOString();
       await this.persistActiveSession();
       navigate("/summary");
       return;
     }
     this.activeSession.current_index += 1;
+    this.activeSession.stage = "exercise";
     await this.persistActiveSession();
     const item = this.currentPlanItem();
     navigate(`/exercise/${item.exercise_id}`);
+  }
+
+  resumeActiveSession() {
+    if (!this.activeSession || this.activeSession.status !== "active") return;
+    if (this.pendingEvent || this.activeSession.stage === "evaluation") return navigate("/evaluation");
+    if (this.activeSession.stage === "decision") return navigate("/decision");
+    const item = this.currentPlanItem();
+    if (item) navigate(`/exercise/${item.exercise_id}`);
   }
 
   currentPlanItem(exerciseId = null) {
@@ -806,12 +960,16 @@ export class GimproApp {
   }
 }
 
-function restoreActiveSession() {
+function restoreSnapshot(key) {
   try {
-    return JSON.parse(sessionStorage.getItem(ACTIVE_SESSION_KEY) ?? "null");
+    return JSON.parse(sessionStorage.getItem(key) ?? "null");
   } catch {
     return null;
   }
+}
+
+function restoreActiveSession() {
+  return restoreSnapshot(ACTIVE_SESSION_KEY);
 }
 
 function headerTemplate(soundEnabled) {

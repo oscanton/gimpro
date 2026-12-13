@@ -41,8 +41,8 @@ export function buildSession({
 
   const budgetSeconds = Math.floor(durationMinutes * 60 * 0.8);
   const focusArea = FOCUS_AREAS[focus] ?? null;
-  const recentIds = history.slice(-5).map((item) => item.exercise_id);
-  const lastTwoIds = recentIds.slice(-2);
+  const recentIds = history.slice(0, 5).map((item) => item.exercise_id);
+  const lastTwoIds = recentIds.slice(0, 2);
   const random = mulberry32(hashString(seed));
 
   const compatible = catalog.filter(
@@ -57,10 +57,21 @@ export function buildSession({
     throw new Error("No hay suficientes ejercicios compatibles para esta sesión.");
   }
 
+  const recentSkills = history.slice(0, 20).map((event) =>
+    catalog.find((exercise) => exercise.id === event.exercise_id)?.primary_skill
+  ).filter(Boolean);
+  const skillCounts = new Map();
+  for (const skill of recentSkills) skillCounts.set(skill, (skillCounts.get(skill) ?? 0) + 1);
+  const minimumSkillCount = Math.min(...compatible.map((exercise) => skillCounts.get(exercise.primary_skill) ?? 0));
+
   const scored = compatible.map((exercise) => {
     let score = 100;
     const reasons = [];
 
+    if ((skillCounts.get(exercise.primary_skill) ?? 0) === minimumSkillCount && recentSkills.length > 0) {
+      score += 15;
+      reasons.push("competencia poco trabajada");
+    }
     if (focusArea && exercise.training_area === focusArea) {
       score += 30;
       reasons.push("coincide con el foco");
