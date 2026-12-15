@@ -105,3 +105,14 @@ No mostrar inicialmente:
 - ranking;
 - nivel global del improvisador;
 - comparativa contra otros usuarios.
+
+
+## 8. Itinerarios H3 (propuesta implementada en rama; pendiente de validar con usuarios)
+
+- Acceso desde Inicio o Explorar, sin alterar los cuatro destinos principales.
+- Selección libre de un itinerario individual y cualquiera de sus pasos; los pasos proponen un orden de entrenamiento, no desbloquean capacidades ni miden talento.
+- Entrenar un paso utiliza el flujo actual ejercicio → temporizador → evaluación → decisión → resumen y una sesión normal de un ejercicio.
+- Saltar un paso solo cambia cuál se propone a continuación; no genera `TrainingEvent` ni lo marca practicado.
+- Tras una ejecución completada, se sugiere el siguiente paso del mismo itinerario; se permite repetir uno anterior o dejar el itinerario sin borrar historial.
+- La recuperación de una sesión interrumpida sigue teniendo prioridad sobre empezar un itinerario nuevo. Empezar mientras hay una sesión activa exige confirmación explícita de abandono.
+- Los itinerarios de pareja y grupo se dejan para el constructor grupal. La primera versión no simula interacción interpersonal individual.

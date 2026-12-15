@@ -93,3 +93,8 @@ Si no hay combinación válida, el motor relaja únicamente la diversidad y el
 ajuste de duración, nunca modalidad, estado publicado ni seguridad. Si sigue
 sin existir resultado, devuelve un error de dominio legible y no una sesión
 vacía.
+
+
+## 11. Relación con itinerarios H3
+
+Un itinerario propone una secuencia declarativa de ejercicios existentes; no sustituye el selector `buildSession` de Entréname. Cuando el usuario entrena un paso, se crea una `TrainingSession` estándar de **un ejercicio**, con los mismos estados y eventos, más los metadatos opcionales de itinerario. El itinerario no reordena sesiones ya creadas, no cambia duración ni progresión de ejercicio de forma implícita y no altera los filtros del constructor de sesiones rápidas. La planificación manual de sesiones grupales sigue pendiente de diseño.

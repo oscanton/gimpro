@@ -132,3 +132,54 @@ test("importa y conserva un historial personal sin cuenta", async ({ page }) => 
   await page.locator("#backup-file").setInputFiles(file);
   await expect(page.getByText(/2 registros ya existentes/)).toBeVisible();
 });
+
+
+test("itinerarios: saltar no registra practicas y continuar conserva el siguiente foco", async ({ page }) => {
+  await page.goto("/#/home");
+  await page.getByRole("button", { name: "Explorar itinerarios" }).click();
+  await expect(page.getByRole("heading", { name: "Itinerarios" })).toBeVisible();
+  await page.getByRole("button", { name: "Explorar recorrido" }).first().click();
+  await expect(page.getByRole("heading", { name: "Cuerpo y espacio" })).toBeVisible();
+  await expect(page.getByText("0 de 4 focos practicados", { exact: false })).toBeVisible();
+
+  await page.getByRole("button", { name: "Saltar este paso" }).click();
+  await expect(page.getByText("Foco 2 · elegido")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("0 de 4 focos practicados", { exact: false })).toBeVisible();
+  await expect(page.getByText("Foco 2 · elegido")).toBeVisible();
+
+  await page.getByRole("button", { name: "Practicar: Mapa invisible" }).click();
+  await page.getByRole("button", { name: "Iniciar", exact: true }).click();
+  await expect(page.getByLabel("Tiempo restante")).toBeVisible();
+  await page.getByRole("button", { name: "Terminar" }).click();
+  await expect(page).toHaveURL(/#\/evaluation$/);
+  await page.getByRole("button", { name: "Saltar", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Continuar sesión" })).toBeVisible();
+  await page.getByRole("button", { name: "Continuar sesión" }).click();
+  await expect(page.getByText("Sesión completada")).toBeVisible();
+  await page.getByRole("button", { name: "Ver siguiente paso" }).click();
+
+  await expect(page.getByText("1 de 4 focos practicados", { exact: false })).toBeVisible();
+  await expect(page.getByText("Foco 3 · elegido")).toBeVisible();
+  await page.getByRole("button", { name: "Dejar este itinerario" }).click();
+  await page.goto("/#/home");
+  await expect(page.getByText("Itinerarios de entrenamiento")).toBeVisible();
+});
+
+test("el listado de itinerarios es accesible y funciona sin conexión", async ({ page, context, browserName }) => {
+  await page.goto("/#/itineraries");
+  await expect(page.getByRole("heading", { name: "Itinerarios" })).toBeVisible();
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(result.violations.filter((violation) => ["serious", "critical"].includes(violation.impact))).toEqual([]);
+  test.skip(browserName !== "chromium", "La prueba offline usa Chromium.");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  if (!(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)))) {
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Itinerarios" })).toBeVisible();
+  }
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Itinerarios" })).toBeVisible();
+  await page.getByRole("button", { name: "Explorar recorrido" }).first().click();
+  await expect(page.getByRole("heading", { name: "Cuerpo y espacio" })).toBeVisible();
+});

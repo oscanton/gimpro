@@ -123,3 +123,8 @@ Source: GitHub Actions**. La URL prevista es:
 ## Regla de trabajo
 
 La documentación funcional es la fuente de verdad. Cuando comience el desarrollo, cualquier cambio relevante de comportamiento deberá actualizar primero o simultáneamente la documentación correspondiente.
+
+
+## En desarrollo: itinerarios H3
+
+Se han propuesto tres secuencias individuales cortas como avance incremental del plan H3. Se presentan desde Inicio y Explorar, con elección libre de paso y persistencia de selección e intentos. El progreso expresa focos *practicados*, no nivel artístico. Son parte de la rama de desarrollo hasta pasar CI y revisiones; el catálogo declarativo está en `data/itineraries.json` y la especificación en `docs/21-itineraries.md`.

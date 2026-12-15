@@ -77,3 +77,8 @@ No avanzar una fase porque sea tecnológicamente atractiva. Avanzar cuando la fa
 - **Implementado en `main`, validado el 2026-12-15 en CI:** recuperación de sesiones, dificultad percibida y observaciones, repetición/variación, recomendaciones deterministas, reto diario opcional, perfil local v2 y exportación/importación JSON.
 - **Pendiente:** favoritos, descubrimientos pedagógicos más allá de notas, itinerarios declarativos, constructor manual grupal, ampliación de catálogo y piloto con improvisadores.
 - **Fuera de alcance de esta integración:** cuentas reales, backend, sincronización entre dispositivos, IA obligatoria o puntuación artística.
+
+
+## Desarrollo H3 — itinerarios individuales (rama de trabajo, 2026-12-15)
+
+Primera entrega propuesta: tres recorridos cortos sin puntuación artística y sin desbloqueos, derivados de ejercicios ya publicados. Estado **implementado en rama y pendiente de superar pruebas y revisión para integrar en `main`**. Pendientes: evaluación con improvisadores reales, itinerarios de pareja/grupo, constructor manual grupal H4 y ampliación auditada del catálogo. No implica adelantar cuentas, sincronización ni IA.

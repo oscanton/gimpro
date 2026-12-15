@@ -135,3 +135,12 @@ Campos: `source_type`, `title`, `author`, `url`, `license`,
 ## Benchmark de entrenamiento artístico — implementación incremental (2026-12-13)
 
 La experiencia se mejora sin crear un segundo motor de sesiones. Se incorpora recuperación de sesión activa desde IndexedDB (con estado transitorio en sessionStorage), reto local opcional de hoy, variante de progresión visible y elección explícita de repetir, variar estímulo, simplificar o aumentar dificultad. Las propuestas de dificultad son sugerencias, no cambios automáticos. La autoevaluación registra por separado dificultad percibida (1–5, `null` si se omite), respuestas observables y un descubrimiento textual opcional (máximo 240 caracteres). La práctica continúa offline. No se asigna puntuación de calidad artística.
+
+
+## 7. Itinerarios declarativos (H3)
+
+Contrato ejecutable: `data/itineraries.json` validado por `data/schema/itinerary-catalog.schema.json` desde `scripts/validate-content.mjs`. Cada itinerario tiene `id` estable, `catalog_version` del fichero, `content_version`, `modes`, estado y pasos ordenados con `id`, `exercise_id` y finalidad breve `why`. Los textos pueden localizarse en catálogos por idioma posteriormente; los IDs, enlaces y datos de usuario son independientes del locale.
+
+La sesión existente `TrainingSession` incluye, **solo si se origina en itinerario**, `itinerary_id`, `itinerary_step_id` e `itinerary_version`; el evento conserva `session_id` y `exercise_id`, sin cambio de contrato obligatorio. El dominio deriva el número de intentos y los pasos practicados relacionando sesiones y eventos completados. Un salto no escribe evento. La elección actual se guarda en las preferencias pequeñas `itineraryId` / `itineraryStepId`; su ausencia permite derivar el primer paso sin práctica.
+
+No se crea un store ni se incrementa IndexedDB v2. La copia JSON existente contiene las sesiones con metadatos de itinerario y sus eventos automáticamente; su importación es aditiva y no aplica preferencias de origen. El historial antiguo no tiene estos campos y permanece válido.

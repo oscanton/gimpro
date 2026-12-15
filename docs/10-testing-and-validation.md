@@ -94,3 +94,13 @@ La aplicación permite exportar, por acción explícita, un JSON anonimizado con
 versión, sesiones, eventos y respuestas, además de un resumen legible. Nada se
 envía automáticamente. Las notas cualitativas se recogen en un cuestionario
 separado y voluntario.
+
+
+## 8. Pruebas específicas de itinerarios H3
+
+- Validación JSON Schema: IDs únicos, versiones, pasos referenciados a ejercicios publicados compatibles con modalidad y número de participantes.
+- Un evento completado dentro de la sesión de itinerario cuenta el foco como *practicado*; repetir aumenta intentos, nunca calidad. Un ejercicio libre, evento sin completar o paso con ID distinto no cuenta.
+- Saltar/seleccionar paso solo cambia preferencia; recargar restaura la selección sin registrar un evento inventado. Dejar un itinerario conserva prácticas realizadas.
+- Sesiones de itinerario usan la misma ejecución, evaluación, decisión y resumen que una sesión libre; verificar persistencia tras recarga y retorno al siguiente paso.
+- Home muestra primero la sesión activa cuando exista, además de acceso a Entréname e itinerario. Iniciar un paso con sesión activa exige confirmación.
+- E2E Chromium/WebKit, pruebas de contraste/teclado y PWA offline. **Validación pedagógica real pendiente**: comprobar que el orden hace progresar la práctica y que el usuario comprende la diferencia entre «practicado» y «dominado».

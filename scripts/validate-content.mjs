@@ -13,10 +13,16 @@ const motorSchema = JSON.parse(
   await readFile(new URL("data/schema/motor-catalog.schema.json", root), "utf8")
 );
 
+const itineraryCatalog = JSON.parse(await readFile(new URL("data/itineraries.json", root), "utf8"));
+const itinerarySchema = JSON.parse(
+  await readFile(new URL("data/schema/itinerary-catalog.schema.json", root), "utf8")
+);
+
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 addFormats(ajv);
 const validate = ajv.compile(schema);
 const validateMotors = ajv.compile(motorSchema);
+const validateItineraries = ajv.compile(itinerarySchema);
 const errors = [];
 
 if (!validate(catalog)) {
@@ -27,6 +33,14 @@ if (!validateMotors(motorCatalog)) {
   errors.push(
     ...(validateMotors.errors ?? []).map(
       (error) => `/motors${error.instancePath || "/"} ${error.message}`
+    )
+  );
+}
+
+if (!validateItineraries(itineraryCatalog)) {
+  errors.push(
+    ...(validateItineraries.errors ?? []).map(
+      (error) => "/itineraries" + (error.instancePath || "/") + " " + error.message
     )
   );
 }
@@ -99,6 +113,35 @@ for (let number = 1; number <= 10; number += 1) {
   }
 }
 
+// Verifica referencias, modo real y unicidad semantica de cada itinerario.
+const itineraryIds = new Set();
+for (const itinerary of itineraryCatalog.itineraries) {
+  if (itineraryIds.has(itinerary.id)) errors.push("Itinerario duplicado: " + itinerary.id);
+  itineraryIds.add(itinerary.id);
+  const stepIds = new Set();
+  const exerciseIds = new Set();
+  for (const step of itinerary.steps) {
+    if (stepIds.has(step.id)) errors.push(itinerary.id + ": paso duplicado " + step.id);
+    stepIds.add(step.id);
+    if (exerciseIds.has(step.exercise_id)) {
+      errors.push(itinerary.id + ": ejercicio repetido en pasos " + step.exercise_id);
+    }
+    exerciseIds.add(step.exercise_id);
+    const exercise = catalog.exercises.find((item) => item.id === step.exercise_id);
+    if (!exercise || exercise.status !== "published") {
+      errors.push(itinerary.id + ": referencia a ejercicio no publicado " + step.exercise_id);
+      continue;
+    }
+    for (const mode of itinerary.modes) {
+      const players = mode === "solo" ? 1 : mode === "pair" ? 2 : 3;
+      if (!exercise.modes.includes(mode) || exercise.min_players > players ||
+          (exercise.max_players !== null && exercise.max_players < players)) {
+        errors.push(itinerary.id + ": paso incompatible con " + mode + ": " + exercise.id);
+      }
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error("El catálogo no es válido:\n" + errors.map((error) => `- ${error}`).join("\n"));
   process.exit(1);
@@ -106,5 +149,6 @@ if (errors.length > 0) {
 
 console.log(
   `Catálogos válidos: ${catalog.exercises.length} ejercicios y ` +
-  `${motorCatalog.curated.length} motores curados (${motorCatalog.locale}).`
+  `${motorCatalog.curated.length} motores curados (${motorCatalog.locale}) y ` +
+  `${itineraryCatalog.itineraries.length} itinerarios.`
 );

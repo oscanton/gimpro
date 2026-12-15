@@ -126,3 +126,13 @@ Los wireframes funcionales se encuentran en `docs/13-wireframes.md`.
 ## Benchmark de entrenamiento artístico — implementación incremental (2026-12-13)
 
 La experiencia se mejora sin crear un segundo motor de sesiones. Se incorpora recuperación de sesión activa desde IndexedDB (con estado transitorio en sessionStorage), reto local opcional de hoy, variante de progresión visible y elección explícita de repetir, variar estímulo, simplificar o aumentar dificultad. Las propuestas de dificultad son sugerencias, no cambios automáticos. La autoevaluación registra por separado dificultad percibida (1–5, `null` si se omite), respuestas observables y un descubrimiento textual opcional (máximo 240 caracteres). La práctica continúa offline. No se asigna puntuación de calidad artística.
+
+
+## 10. Itinerarios H3: navegación y foco (piloto)
+
+- Inicio mantiene **Entréname** como acción principal y, si existe, la **sesión interrumpida**. Después ofrece la continuidad del itinerario seleccionado o un acceso opcional a explorar recorridos.
+- Explorar añade acceso a itinerarios, sin quinta pestaña persistente.
+- `#/itineraries`: tres tarjetas breves de recorridos individuales. `#/itinerary/:id`: objetivo, pasos, explicación de cada foco, intentos registrados y controles grandes.
+- Acciones: **Practicar** (inicia ejercicio real), **Elegir este paso** (permite repetir/ir atrás), **Saltar este paso** (solo modifica selección) y **Dejar este itinerario** (sin borrar prácticas). Repetir un paso conserva su identidad de foco y no asigna nota.
+- Resumen de una práctica de itinerario ofrece **Ver siguiente paso**; regreso a Inicio permanece disponible.
+- Estados de ausencia de historial, pasos ya practicados y URL inválida; uso offline y accesibilidad móvil son requisitos de aceptación.

@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de Gimpro se documentan en este archivo.
 
+## [Sin publicar] — 2026-12-15 · H3 itinerarios (rama de desarrollo)
+
+### Añadido
+
+- Tres itinerarios individuales de cuatro focos, declarativos y versionados, enlazados con ejercicios existentes y validados por JSON Schema.
+- Navegación Inicio → Itinerarios, selección de pasos, saltos sin registrar práctica, repetición libre y continuidad entre sesiones.
+- Historial de prácticas por itinerario derivado de sesiones/eventos reales; sin puntuación, bloqueos ni nueva migración de base de datos.
+- Pruebas unitarias de procedencia del progreso y E2E de continuidad, selección, accesibilidad y offline.
+
 ## [Sin publicar] — 2026-12-15
 
 ### Integración de trabajo previo

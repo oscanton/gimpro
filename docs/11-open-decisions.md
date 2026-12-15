@@ -81,3 +81,10 @@ Las siguientes son **preguntas de producto abiertas**, no acuerdos aprobados. El
 | P09 | ¿Cuándo cerrar la versión y crear nueva etiqueta? | Etiquetar release posterior al piloto y checklist de calidad; `main` sigue siendo fuente técnica de verdad. |
 
 Validación obligatoria: pruebas técnicas y sesiones con improvisadores, según `docs/10-testing-and-validation.md`. Registrar aprobación y actualizar contratos antes de implementar cada decisión.
+
+
+## Experimento H3 propuesto — 2026-12-15
+
+**P03 (decisión de implementación provisional; validación pedagógica pendiente):** el avance visible de itinerarios se deriva de `TrainingSession.itinerary_id`, `itinerary_step_id` y sus eventos completados. La única selección adicional se guarda como preferencia pequeña. No hay nuevo store ni versión de IndexedDB. El usuario puede elegir un paso anterior, saltar o salir libremente. Se crean inicialmente tres itinerarios **individuales** a modo de piloto. El salto sin ejecución no cuenta como práctica. Tras un ejercicio se sugiere el siguiente paso, sin desbloqueos ni valoración artística.
+
+Queda por decidir tras pruebas con improvisadores si se mantiene un cursor explícito en preferencias o se deriva totalmente del historial, cuánta repetición es pedagógicamente conveniente y cómo extender el modelo a itinerarios de pareja y grupo. Las demás decisiones P01–P02 y P04–P09 permanecen abiertas.
