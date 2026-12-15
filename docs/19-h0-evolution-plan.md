@@ -1,8 +1,8 @@
 # H0 — Cierre de especificación para la siguiente evolución de GIMPRO
 
-Estado: **especificación aprobada; H1 y parte de H2 implementados en la rama de integración (validación pendiente); H3–H6 siguen pendientes**.
+Estado (actualizado el 2026-12-15): **especificación aprobada; H1 y parte de H2 implementados y validados en `main`; H3–H6 pendientes**.
 Fecha: 2026-12-10. Base: `main`, decisiones V0 (2026-11-15/16).
-Este documento registra las decisiones confirmadas en el cuestionario de 50 preguntas y las seis aclaraciones posteriores. No declara código nuevo implementado ni sustituye contratos existentes.
+Este documento registra las decisiones confirmadas en el cuestionario de 50 preguntas y las seis aclaraciones posteriores; las secciones finales contienen la actualización posterior de implementación.
 
 ## 1. Objetivo y límites
 
@@ -90,8 +90,8 @@ No hay cambios funcionales ni de código en este hito.
 
 ## 9. Estado posterior al benchmark (rama de desarrollo, 2026-12-13)
 
-La PR #4 inicialmente propuso implementar H1-01, H1-02 y una primera parte de H2 reutilizando los stores existentes, sin modificar la versión de IndexedDB por estos campos opcionales. La integración con la PR #3 adopta IndexedDB v2 por la identidad local y su migración, no por el feedback. Alcance: recuperar la sesión activa, persistir ejecución y evaluación pendiente durante recargas, registrar dificultad percibida y observaciones textuales opcionales, y sugerir pasos de repetición, variación o simplificación. Las recomendaciones se basan en hechos registrados y requieren elección explícita. El reto diario local opcional se adelanta desde V0.5 como experimento UX independiente, sin gamificación. La integración final en main y los resultados de CI determinarán si estos hitos se consideran entregados.
+La PR #4 inicialmente propuso implementar H1-01, H1-02 y una primera parte de H2 reutilizando los stores existentes, sin modificar la versión de IndexedDB por estos campos opcionales. La integración con la PR #3 adopta IndexedDB v2 por la identidad local y su migración, no por el feedback. Alcance: recuperar la sesión activa, persistir ejecución y evaluación pendiente durante recargas, registrar dificultad percibida y observaciones textuales opcionales, y sugerir pasos de repetición, variación o simplificación. Las recomendaciones se basan en hechos registrados y requieren elección explícita. El reto diario local opcional se adelanta desde V0.5 como experimento UX independiente, sin gamificación. En diciembre de 2026 la integración fue completada en `main`; el alcance técnico se verificó por CI, pero la eficacia pedagógica sigue pendiente de piloto.
 
 ## 10. Consolidación de ramas (2026-12-15)
 
-Se combinan las propuestas de H0 (#2), base local preparada para cuentas (#3) y ciclo de práctica (#4) sobre los contratos existentes. Se debe conservar una única versión operativa en `main` una vez validada en CI la integración; las ramas anteriores representan historial de desarrollo, no productos alternativos. La adaptación de dificultad continúa como recomendación de usuario, nunca como juicio artístico. En el cierre de ejercicio se escribe el evento en IndexedDB antes de pasar a evaluación, preservando el mismo ID para la evaluación posterior. Pruebas y estado de publicación deben comprobarse en el commit final de integración.
+Se combinan las propuestas de H0 (#2), base local preparada para cuentas (#3) y ciclo de práctica (#4) sobre los contratos existentes. La versión operativa se consolidó en `main` el 2026-12-15; las ramas anteriores representan historial de desarrollo, no productos alternativos. La adaptación de dificultad continúa como recomendación de usuario, nunca como juicio artístico. En el cierre de ejercicio se escribe el evento en IndexedDB antes de pasar a evaluación, preservando el mismo ID para la evaluación posterior. Integración validada en el commit `f452e12536061ed74c08685552002cf34d6a8867`: CI de rama 49654341321, CI de `main` 49654659012 y Pages 49654658951, todos exitosos. La validación pedagógica con usuarios no se ha realizado.

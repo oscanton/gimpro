@@ -16,8 +16,7 @@ Aplicación PWA de entrenamiento para improvisación teatral. Su objetivo no es 
 
 ## Estado actual
 
-Base publicada: **v0.1.0**. La rama principal incorpora además el generador
-local-first de **Motores** aprobado después de esa versión.
+Última etiqueta de release: **v0.1.0** (histórica). La versión operativa más reciente es **`main` (2026-12-15)**, con Motores, las mejoras del benchmark y la base de datos local v2. No existe todavía una etiqueta de release nueva para esta consolidación.
 
 El paquete de decisiones y los ADR fue aprobado el 15 de noviembre de 2026.
 La primera vertical funcional ya cubre:
@@ -25,7 +24,9 @@ La primera vertical funcional ya cubre:
 - catálogo declarativo con veinte ejercicios;
 - constructor determinista de sesiones de 5, 10 y 20 minutos;
 - flujo sesión → ejercicio → temporizador → autoevaluación → resumen;
-- repetición y avance de dificultad;
+- repetición y avance de dificultad, con opción de simplificar y variar estímulos;
+- reto diario local opcional, observaciones breves y sugerencias de práctica;
+- recuperación de sesiones y evaluación opcional de dificultad percibida (no artística);
 - historial y progreso local en IndexedDB (v2, con perfil de invitado);
 - exportación/importación personal del historial en JSON sin cuenta;
 - PWA con precache y actualización no disruptiva;

@@ -1,6 +1,6 @@
 # H0 — Auditoría técnica de contratos y baseline (2026-12-11)
 
-Estado: **revisión estática realizada; baseline de ejecución pendiente**. Rama auditada: `main` posterior a PR #1. Sin cambios de código.
+Estado del informe original (2026-12-11): **revisión estática realizada; baseline de ejecución pendiente**. Rama entonces auditada: `main` posterior a PR #1. Sin cambios de código. **Actualización al 2026-12-15 al final de este documento.**
 
 ## Evidencia inspeccionada
 
@@ -61,3 +61,16 @@ Guardar SHA, versión de Node/pnpm, logs, número de pruebas, fallos y resultado
 - [ ] Documentación funcional vigente reconciliada con `docs/19-h0-evolution-plan.md`.
 
 **Conclusión:** H0 técnico no puede declararse cerrado aún. H1 puede diseñarse, pero no debería integrarse en `main` hasta registrar baseline y pruebas de compatibilidad.
+
+
+## Estado tras la consolidación — 2026-12-15
+
+Este informe conserva sus hallazgos históricos. La rama `main` incorpora después las PR #2, #3 y #4 en el commit `f452e12536061ed74c08685552002cf34d6a8867`. Las verificaciones CI en PR (run 49654341321) y `main` (run 49654659012) finalizaron correctamente, al igual que GitHub Pages (run 49654658951). CI incluye validación, lint, unitarias, compilación y E2E Chromium/WebKit, incluida migración v1→v2 simulada.
+
+- **H0-T01:** recuperación de sesiones activas desde IndexedDB; temporizador en misma pestaña desde estado transitorio. Reapertura completa del reloj sin estado temporal sigue fuera de alcance.
+- **H0-T02:** al terminar ejercicio, evento escrito en IndexedDB antes de evaluación; el mismo ID se actualiza al responder. La evaluación pendiente se reconstruye desde la base si la pestaña se cierra.
+- **H0-T03:** mejora parcial del historial/variedad; faltan comprobación estricta de número de participantes en el constructor y reconciliación de ponderaciones documentadas.
+- **H0-T04:** dificultad percibida nullable e independiente de criterios escénicos; compatibilidad con eventos antiguos.
+- **H0-T05 y H0-T06:** constructor grupal manual y preferencias explícitas de Motores aún pendientes.
+
+La baseline técnica automatizada queda registrada. No equivale a validar eficacia escénica: sigue pendiente el piloto con improvisadores reales. La lista de decisiones abiertas vive en `docs/11-open-decisions.md` y `docs/19-h0-evolution-plan.md`.
