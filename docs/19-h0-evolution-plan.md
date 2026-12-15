@@ -1,6 +1,6 @@
 # H0 — Cierre de especificación para la siguiente evolución de GIMPRO
 
-Estado: **especificación de planificación cerrada; implementación pendiente**.
+Estado: **especificación aprobada; H1 y parte de H2 implementados en la rama de integración (validación pendiente); H3–H6 siguen pendientes**.
 Fecha: 2026-12-10. Base: `main`, decisiones V0 (2026-11-15/16).
 Este documento registra las decisiones confirmadas en el cuestionario de 50 preguntas y las seis aclaraciones posteriores. No declara código nuevo implementado ni sustituye contratos existentes.
 
@@ -90,7 +90,7 @@ No hay cambios funcionales ni de código en este hito.
 
 ## 9. Estado posterior al benchmark (rama de desarrollo, 2026-12-13)
 
-Se propone implementar H1-01, H1-02 y una primera parte de H2 reutilizando los stores existentes, sin añadir entidades ni modificar la versión de IndexedDB: recuperar la sesión activa, persistir ejecución y evaluación pendiente durante recargas, registrar dificultad percibida y observaciones textuales opcionales, y sugerir pasos de repetición, variación o simplificación. Las recomendaciones se basan en hechos registrados y requieren elección explícita. El reto diario local opcional se adelanta desde V0.5 como experimento UX independiente, sin gamificación. La integración final en main y los resultados de CI determinarán si estos hitos se consideran entregados.
+La PR #4 inicialmente propuso implementar H1-01, H1-02 y una primera parte de H2 reutilizando los stores existentes, sin modificar la versión de IndexedDB por estos campos opcionales. La integración con la PR #3 adopta IndexedDB v2 por la identidad local y su migración, no por el feedback. Alcance: recuperar la sesión activa, persistir ejecución y evaluación pendiente durante recargas, registrar dificultad percibida y observaciones textuales opcionales, y sugerir pasos de repetición, variación o simplificación. Las recomendaciones se basan en hechos registrados y requieren elección explícita. El reto diario local opcional se adelanta desde V0.5 como experimento UX independiente, sin gamificación. La integración final en main y los resultados de CI determinarán si estos hitos se consideran entregados.
 
 ## 10. Consolidación de ramas (2026-12-15)
 

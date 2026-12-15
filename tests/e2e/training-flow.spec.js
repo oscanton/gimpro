@@ -84,6 +84,8 @@ test("retoma una sesión tras recargar y conserva un descubrimiento", async ({ p
   await page.getByRole("button", { name: "Retomar" }).click();
   await expect(page.getByLabel("Tiempo restante")).toBeVisible();
   await page.getByRole("button", { name: "Terminar" }).click();
+  await expect(page).toHaveURL(/#\/evaluation$/);
+  await expect(page.getByText("¿Cómo te resultó la dificultad? (opcional)")).toBeVisible();
   await page.reload();
   await expect(page.getByText("¿Cómo te resultó la dificultad? (opcional)")).toBeVisible();
   await page.locator('input[name="perceived_difficulty"][value="4"]').check();

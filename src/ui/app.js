@@ -80,9 +80,13 @@ export class GimproApp {
   async restoreFromDatabase() {
     const sessions = await trainingRepository.listSessions();
     const recorded = sessions.find((session) => session.id === this.activeSession?.id);
-    if (recorded) this.activeSession = recorded;
-    if (!this.activeSession || (this.activeSession.status !== "active" && currentRoute() !== "/summary")) {
+    this.activeSession = recorded ?? sessions.find((session) => session.status === "active") ?? null;
+    if (this.activeSession?.status !== "active" && currentRoute() !== "/summary") {
       this.activeSession = sessions.find((session) => session.status === "active") ?? null;
+    }
+    if (this.pendingEvent?.session_id !== this.activeSession?.id) {
+      this.pendingEvent = null;
+      sessionStorage.removeItem(PENDING_EVENT_KEY);
     }
     if (!this.activeSession || (this.activeSession.status !== "active" && currentRoute() !== "/summary")) {
       this.run = null;
