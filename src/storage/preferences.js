@@ -4,7 +4,9 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   durationMinutes: 10,
   focus: "surprise",
   mode: "solo",
-  sound: false
+  sound: false,
+  itineraryId: null,
+  itineraryStepId: null
 });
 
 export function loadPreferences() {

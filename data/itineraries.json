@@ -1,0 +1,105 @@
+{
+  "catalog_version": "0.1.0",
+  "locale": "es",
+  "itineraries": [
+    {
+      "id": "it-cuerpo-espacio",
+      "title": "Cuerpo y espacio",
+      "short_description": "Entrena objetos, posiciones y continuidad física antes de integrarlos en una realidad concreta.",
+      "objective": "Sostener un espacio reconocible mientras actúas, no solo describirlo.",
+      "modes": [
+        "solo"
+      ],
+      "status": "published",
+      "content_version": "1.0.0",
+      "steps": [
+        {
+          "id": "peso",
+          "exercise_id": "ex-objeto-con-peso",
+          "why": "Empieza por peso y tamaño: dos propiedades observables."
+        },
+        {
+          "id": "mapa",
+          "exercise_id": "ex-mapa-invisible",
+          "why": "Mantén posiciones y distancias sin perder la referencia."
+        },
+        {
+          "id": "transformacion",
+          "exercise_id": "ex-transformacion-de-objeto",
+          "why": "Incorpora cambios físicos que tengan una causa."
+        },
+        {
+          "id": "habitacion",
+          "exercise_id": "ex-habitacion-persistente",
+          "why": "Integra las decisiones anteriores en una realidad espacial persistente."
+        }
+      ]
+    },
+    {
+      "id": "it-personaje-accion",
+      "title": "Personaje en acción",
+      "short_description": "Descubre decisiones corporales, conducta y objetivos antes de construir una escena.",
+      "objective": "Actuar desde un personaje concreto y convertir sus decisiones en información escénica.",
+      "modes": [
+        "solo"
+      ],
+      "status": "published",
+      "content_version": "1.0.0",
+      "steps": [
+        {
+          "id": "centro",
+          "exercise_id": "ex-centro-en-marcha",
+          "why": "Descubre un centro corporal y deja que guíe la conducta."
+        },
+        {
+          "id": "contraste",
+          "exercise_id": "ex-personaje-por-contrastes",
+          "why": "Varía una característica sin perder coherencia del personaje."
+        },
+        {
+          "id": "accion",
+          "exercise_id": "ex-accion-primero",
+          "why": "Toma decisiones físicas antes de explicarlas."
+        },
+        {
+          "id": "anclas",
+          "exercise_id": "ex-cuatro-anclas",
+          "why": "Relaciona personaje, relación, objetivo y lugar (PROL) con la acción."
+        }
+      ]
+    },
+    {
+      "id": "it-asociacion-historia",
+      "title": "Asociación e historia",
+      "short_description": "Pasa del rebote espontáneo a conexiones jugables y consecuencias narrativas.",
+      "objective": "Descubrir conexiones y sostenerlas, sin buscar ocurrencias aisladas.",
+      "modes": [
+        "solo"
+      ],
+      "status": "published",
+      "content_version": "1.0.0",
+      "steps": [
+        {
+          "id": "rebote",
+          "exercise_id": "ex-rebote-instantaneo",
+          "why": "Reduce la autocensura y trabaja respuestas inmediatas."
+        },
+        {
+          "id": "puentes",
+          "exercise_id": "ex-puentes-imposibles",
+          "why": "Convierte conceptos alejados en una acción que se pueda jugar."
+        },
+        {
+          "id": "consecuencias",
+          "exercise_id": "ex-causa-y-consecuencia",
+          "why": "Desarrolla qué ocurre como consecuencia de una elección."
+        },
+        {
+          "id": "estructura",
+          "exercise_id": "ex-historia-cinco-golpes",
+          "why": "Integra las consecuencias en una narración breve coherente."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # H0 — Cierre de especificación para la siguiente evolución de GIMPRO
 
-Estado (actualizado el 2026-12-15): **especificación aprobada; H1 y parte de H2 implementados y validados en `main`; H3–H6 pendientes**.
+Estado (actualizado el 2026-12-15): **especificación aprobada; H1 y parte de H2 implementados y validados en `main`; H3 en implementación piloto (sin validación pedagógica); H4–H6 pendientes**.
 Fecha: 2026-12-10. Base: `main`, decisiones V0 (2026-11-15/16).
 Este documento registra las decisiones confirmadas en el cuestionario de 50 preguntas y las seis aclaraciones posteriores; las secciones finales contienen la actualización posterior de implementación.
 
@@ -95,3 +95,8 @@ La PR #4 inicialmente propuso implementar H1-01, H1-02 y una primera parte de H2
 ## 10. Consolidación de ramas (2026-12-15)
 
 Se combinan las propuestas de H0 (#2), base local preparada para cuentas (#3) y ciclo de práctica (#4) sobre los contratos existentes. La versión operativa se consolidó en `main` el 2026-12-15; las ramas anteriores representan historial de desarrollo, no productos alternativos. La adaptación de dificultad continúa como recomendación de usuario, nunca como juicio artístico. En el cierre de ejercicio se escribe el evento en IndexedDB antes de pasar a evaluación, preservando el mismo ID para la evaluación posterior. Integración validada en el commit `f452e12536061ed74c08685552002cf34d6a8867`: CI de rama 49654341321, CI de `main` 49654659012 y Pages 49654658951, todos exitosos. La validación pedagógica con usuarios no se ha realizado.
+
+
+## 11. H3 — Primera entrega de itinerarios (rama de desarrollo, 2026-12-15)
+
+H3-01/H3-02 se aborda con tres recorridos individuales de cuatro pasos, IDs estables, catálogo declarativo y validación de referencias. La elección actual se almacena como preferencia pequeña y el número de pasos practicados se **deriva** de eventos de sesiones con metadatos de itinerario. Saltar no simula un evento, repetir no asigna nota y salir no elimina el historial. Home conserva acceso rápido a Entréname y prioriza sesiones interrumpidas; itinerarios son una vía opcional. Se reutiliza `TrainingSession`, su recuperación y sus eventos; no se crea un segundo constructor. La integración depende de CI, pruebas offline/accesibilidad y posterior validación pedagógica. El alcance colectivo sigue en H4.

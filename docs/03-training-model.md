@@ -120,3 +120,12 @@ Las reglas ejecutables del constructor se definen en
 - foco colectivo.
 
 La app debe reconocer esta diferencia y no fingir que ambos contextos son equivalentes.
+
+
+## 8. Secuencias guiadas H3: itinerarios de práctica
+
+Un itinerario no es una certificación ni una escala de calidad artística. Es un orden sugerido de focos prácticos que ofrece continuidad entre días. Su contenido se define por identificadores de ejercicios existentes: no duplica consignas ni crea un tipo nuevo de ejercicio.
+
+Piloto inicial individual: **Cuerpo y espacio**, **Personaje en acción** y **Asociación e historia**; cuatro focos observables cada uno, progresión de foco aislado a integración. El usuario puede escoger un paso, repetirlo, saltar otro o dejar el recorrido. Un paso se considera *practicado* cuando existe al menos un evento completado asociado al paso dentro de una sesión vinculada explícitamente al itinerario, sin inferir destreza. El salto sin ejecución no cuenta. Un ejercicio hecho de forma libre tampoco altera automáticamente el recorrido.
+
+Continuidad: historial de sesiones y eventos en IndexedDB; selección actual (itinerario y paso) como preferencia pequeña en localStorage. La presentación no necesita un motor nuevo; cada paso ejecuta una sesión de un ejercicio mediante el contrato de `TrainingSession`. Las fichas son hipótesis pedagógicas para pilotaje, no ejercicios atribuidos a autores concretos.

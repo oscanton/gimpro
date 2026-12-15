@@ -5,6 +5,7 @@ import {
   MOTOR_TYPES
 } from "../core/motors/localProvider.js";
 import { buildSession } from "../core/sessionBuilder.js";
+import { findItinerary, getItineraryProgress, itineraries, nextItineraryStepId, resolveItineraryStep } from "../core/itineraries.js";
 import { getDailyChallenge } from "../core/dailyChallenge.js";
 import { recommendNextAction } from "../core/practiceAdvice.js";
 import { calculatePracticeProgress } from "../core/progress.js";
@@ -146,6 +147,8 @@ export class GimproApp {
   async routeTemplate(route) {
     if (route === "/home") return this.homeTemplate();
     if (route === "/explore") return this.exploreTemplate();
+    if (route === "/itineraries") return this.itinerariesTemplate();
+    if (route.startsWith("/itinerary/")) return this.itineraryTemplate(route.split("/").at(-1));
     if (route === "/motors") return this.motorsTemplate();
     if (route === "/progress") return this.progressTemplate();
     if (route === "/session/setup") return this.setupTemplate();
@@ -157,8 +160,15 @@ export class GimproApp {
   }
 
   async homeTemplate() {
-    const events = await trainingRepository.listTrainingEvents();
+    const [events, sessions] = await Promise.all([
+      trainingRepository.listTrainingEvents(), trainingRepository.listSessions()
+    ]);
     const recent = events[0] ? findExercise(events[0].exercise_id) : null;
+    const selectedItinerary = findItinerary(this.preferences.itineraryId);
+    const itineraryProgress = selectedItinerary
+      ? getItineraryProgress(selectedItinerary, sessions, events) : null;
+    const suggestedStep = selectedItinerary
+      ? resolveItineraryStep(selectedItinerary, this.preferences, itineraryProgress) : null;
     const interrupted = this.activeSession?.status === "active";
     const current = interrupted ? findExercise(this.currentPlanItem()?.exercise_id) : null;
     const daily = getDailyChallenge(exercises, new Date(), "solo");
@@ -186,6 +196,23 @@ export class GimproApp {
           <p>${escapeHtml(current?.name ?? "Entrenamiento en curso")}</p></div>
         <button class="button button--secondary" data-action="resume-session">Retomar</button>
       </section>` : ""}
+
+      <section class="section itinerary-home" aria-labelledby="itinerary-home-title">
+        <div><div class="eyebrow">Práctica progresiva · opcional</div>
+          <h2 id="itinerary-home-title">${selectedItinerary ? escapeHtml(selectedItinerary.title) : "Itinerarios de entrenamiento"}</h2>
+          <p>${selectedItinerary
+            ? `${itineraryProgress.practicedCount} de ${itineraryProgress.totalSteps} pasos practicados · ${itineraryProgress.allPracticed ? "Puedes repetir cualquier paso." : "Siguiente foco: " + escapeHtml(findExercise(suggestedStep?.exercise_id)?.name ?? "")}`
+            : "Entrena una competencia en varios intentos, a tu ritmo y sin desbloqueos."}</p>
+        </div>
+        <div class="itinerary-home__actions">
+          ${selectedItinerary && suggestedStep
+            ? `<button class="button button--primary" data-action="start-itinerary-step" data-itinerary-id="${selectedItinerary.id}" data-step-id="${suggestedStep.id}">${itineraryProgress.allPracticed ? "Repetir paso" : "Practicar siguiente"}</button>`
+            : ""}
+          <button class="button button--secondary" data-route="${selectedItinerary ? "/itinerary/" + selectedItinerary.id : "/itineraries"}">
+            ${selectedItinerary ? "Ver itinerario" : "Explorar itinerarios"}
+          </button>
+        </div>
+      </section>
 
       <section class="section stack-lg" aria-labelledby="focus-title">
         <div class="section-heading">
@@ -218,12 +245,83 @@ export class GimproApp {
     `;
   }
 
+  itinerariesTemplate() {
+    return `
+      <section class="page-header stack-md">
+        <button class="text-button" data-route="/home">← Volver a Inicio</button>
+        <div class="eyebrow">Entrenamiento guiado · libre y offline</div>
+        <h1>Itinerarios</h1>
+        <p>Cuatro focos por recorrido, sin desbloqueos ni puntuaciones. Puedes empezar por cualquiera, saltar o repetir. Estas primeras propuestas son de práctica individual.</p>
+      </section>
+      <div class="itinerary-list">
+        ${itineraries.filter((itinerary) => itinerary.status === "published").map((itinerary) => `
+          <article class="itinerary-card stack-md">
+            <div class="eyebrow">Recorrido · ${itinerary.steps.length} focos</div>
+            <h2>${escapeHtml(itinerary.title)}</h2>
+            <p>${escapeHtml(itinerary.short_description)}</p>
+            <button class="button button--secondary" data-route="/itinerary/${itinerary.id}">Explorar recorrido</button>
+          </article>`).join("")}
+      </div>
+    `;
+  }
+
+  async itineraryTemplate(id) {
+    const itinerary = findItinerary(id);
+    if (!itinerary) return notFoundTemplate();
+    const [sessions, events] = await Promise.all([
+      trainingRepository.listSessions(), trainingRepository.listTrainingEvents()
+    ]);
+    const progress = getItineraryProgress(itinerary, sessions, events);
+    const choice = resolveItineraryStep(itinerary, this.preferences, progress);
+    const nextStep = itinerary.steps[itinerary.steps.findIndex((step) => step.id === choice?.id) + 1];
+    const isSelectedItinerary = this.preferences.itineraryId === itinerary.id;
+    return `
+      <section class="page-header stack-md">
+        <button class="text-button" data-route="/itineraries">← Todos los itinerarios</button>
+        <div class="eyebrow">Itinerario · modalidad individual</div>
+        <h1>${escapeHtml(itinerary.title)}</h1>
+        <p>${escapeHtml(itinerary.objective)}</p>
+        <p class="itinerary-count">${progress.practicedCount} de ${progress.totalSteps} focos practicados. No mide destreza ni calidad artística.</p>
+      </section>
+      <ol class="itinerary-steps" aria-label="Pasos del itinerario">
+        ${itinerary.steps.map((step, index) => {
+          const exercise = findExercise(step.exercise_id);
+          const attempts = progress.attemptsByStep.get(step.id) ?? 0;
+          const selected = choice?.id === step.id;
+          return `
+          <li class="itinerary-step ${selected ? "itinerary-step--selected" : ""}">
+            <div class="itinerary-step__head">
+              <span class="eyebrow">Foco ${index + 1}${selected ? " · elegido" : ""}</span>
+              <span class="itinerary-step__status">${attempts ? "Practicado " + attempts + (attempts === 1 ? " vez" : " veces") : "Aún no practicado"}</span>
+            </div>
+            <h2>${escapeHtml(exercise?.name ?? step.exercise_id)}</h2>
+            <p>${escapeHtml(step.why)}</p>
+            <button type="button" class="text-button" data-action="select-itinerary-step" data-itinerary-id="${itinerary.id}" data-step-id="${step.id}">
+              ${selected ? "Paso elegido" : attempts ? "Volver a practicar" : "Elegir este paso"}
+            </button>
+          </li>`;
+        }).join("")}
+      </ol>
+      <div class="itinerary-actions stack-md">
+        <button class="button button--primary button--large" data-action="start-itinerary-step" data-itinerary-id="${itinerary.id}" data-step-id="${choice?.id ?? ""}">
+          Practicar: ${escapeHtml(findExercise(choice?.exercise_id)?.name ?? "este foco")}
+        </button>
+        ${nextStep ? `<button class="button button--secondary" data-action="skip-itinerary-step" data-itinerary-id="${itinerary.id}" data-step-id="${nextStep.id}">Saltar este paso</button>` : ""}
+        ${isSelectedItinerary ? `<button class="text-button" data-action="leave-itinerary">Dejar este itinerario</button>` : ""}
+        <p class="field-help">Saltar solo cambia el siguiente foco sugerido; no añade ejercicios al historial. Puedes volver a cualquiera.</p>
+      </div>
+    `;
+  }
   exploreTemplate() {
     return `
       <section class="page-header stack-md">
         <div class="eyebrow">Catálogo V0</div>
         <h1>Explorar ejercicios</h1>
         <p>Veinte prácticas breves, filtrables por foco y modalidad.</p>
+      </section>
+      <section class="section itinerary-explore-link">
+        <div><div class="eyebrow">Entrenamiento progresivo</div><h2>¿Quieres seguir un recorrido?</h2></div>
+        <button class="button button--secondary" data-route="/itineraries">Ver itinerarios</button>
       </section>
       <section class="filter-bar" aria-label="Filtros del catálogo">
         <label>Área
@@ -384,7 +482,7 @@ export class GimproApp {
         ${motor ? contextualMotorTemplate(motor, exercise.id) : ""}
         <div class="rules"><strong>Reglas esenciales</strong><ul>${exercise.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}</ul></div>
         <button class="button button--primary button--large" data-action="start-exercise" data-exercise-id="${exercise.id}">Iniciar</button>
-        <button class="text-button" data-route="${this.activeSession ? "/session/setup" : "/explore"}">Salir</button>
+        <button class="text-button" data-route="${this.activeSession?.itinerary_id ? "/itinerary/" + this.activeSession.itinerary_id : this.activeSession ? "/session/setup" : "/explore"}">Salir</button>
       </section>
     `;
   }
@@ -514,6 +612,7 @@ export class GimproApp {
       0
     );
     const areas = [...new Set(sessionEvents.map((event) => findExercise(event.exercise_id)?.training_area).filter(Boolean))];
+    const itinerary = findItinerary(this.activeSession.itinerary_id);
     const discoveries = sessionEvents.filter((event) => event.discovery_note);
     return `
       <section class="summary stack-xl">
@@ -534,6 +633,7 @@ export class GimproApp {
         ${discoveries.length ? `<section class="stack-md"><h2>Descubrimientos de la sesión</h2>
           ${discoveries.map((event) => `<p class="discovery-card">${escapeHtml(event.discovery_note)}</p>`).join("")}
         </section>` : ""}
+        ${itinerary ? `<button class="button button--secondary button--large" data-action="return-to-itinerary" data-itinerary-id="${itinerary.id}">Ver siguiente paso</button>` : ""}
         <button class="button button--primary button--large" data-action="finish-session">Volver a Inicio</button>
       </section>
     `;
@@ -607,6 +707,7 @@ export class GimproApp {
   bindRouteActions(route) {
     if (route === "/home") this.bindHome();
     if (route === "/explore") this.bindExplore();
+    if (route.startsWith("/itinerary/")) this.bindItinerary();
     if (route === "/motors") this.bindMotors();
     if (route === "/session/setup") this.bindSetup();
     if (route === "/progress") this.bindProgress();
@@ -671,12 +772,52 @@ export class GimproApp {
       });
     });
     this.root.querySelector('[data-action="resume-session"]')?.addEventListener("click", () => this.resumeActiveSession());
+    this.bindItineraryStartActions();
     this.root.querySelector('[data-action="daily-challenge"]')?.addEventListener("click", (event) => this.createStandaloneSession(event.currentTarget.dataset.exerciseId));
     this.root.querySelector('[data-action="repeat-recent"]')?.addEventListener("click", (event) => {
       this.createStandaloneSession(event.currentTarget.dataset.exerciseId);
     });
   }
 
+  bindItineraryStartActions() {
+    this.root.querySelectorAll("[data-action=\"start-itinerary-step\"]").forEach((element) => {
+      element.addEventListener("click", () => this.startItineraryStep(element.dataset.itineraryId, element.dataset.stepId));
+    });
+  }
+
+  bindItinerary() {
+    this.bindItineraryStartActions();
+    this.root.querySelectorAll("[data-action=\"select-itinerary-step\"]").forEach((element) => {
+      element.addEventListener("click", () => {
+        const itinerary = findItinerary(element.dataset.itineraryId);
+        if (!itinerary?.steps.some((step) => step.id === element.dataset.stepId)) return;
+        this.preferences = savePreferences({ itineraryId: itinerary.id, itineraryStepId: element.dataset.stepId });
+        this.render();
+      });
+    });
+    this.root.querySelector("[data-action=\"skip-itinerary-step\"]")?.addEventListener("click", (event) => {
+      const itinerary = findItinerary(event.currentTarget.dataset.itineraryId);
+      if (!itinerary?.steps.some((step) => step.id === event.currentTarget.dataset.stepId)) return;
+      this.preferences = savePreferences({ itineraryId: itinerary.id, itineraryStepId: event.currentTarget.dataset.stepId });
+      this.render();
+    });
+    this.root.querySelector("[data-action=\"leave-itinerary\"]")?.addEventListener("click", () => {
+      this.preferences = savePreferences({ itineraryId: null, itineraryStepId: null });
+      navigate("/itineraries");
+    });
+  }
+
+  async startItineraryStep(itineraryId, stepId) {
+    const itinerary = findItinerary(itineraryId);
+    const step = itinerary?.steps.find((item) => item.id === stepId);
+    const exercise = step ? findExercise(step.exercise_id) : null;
+    if (!itinerary?.modes.includes("solo") || !exercise || !exercise.modes.includes("solo") || exercise.min_players > 1 ||
+        (exercise.max_players !== null && exercise.max_players < 1)) return;
+    if (this.activeSession?.status === "active" &&
+        !window.confirm("Hay una sesión activa. ¿Quieres abandonarla para comenzar este paso?")) return;
+    this.preferences = savePreferences({ itineraryId: itinerary.id, itineraryStepId: step.id });
+    await this.createStandaloneSession(exercise.id, { id: itinerary.id, stepId: step.id, contentVersion: itinerary.content_version });
+  }
   bindExplore() {
     const filter = () => {
       const area = this.root.querySelector("#area-filter").value;
@@ -843,17 +984,19 @@ export class GimproApp {
   }
 
   bindSummary() {
-    this.root.querySelector('[data-action="finish-session"]')?.addEventListener("click", () => {
+    const leave = (destination) => {
       this.activeSession = null;
       this.run = null;
       this.pendingEvent = null;
       this.contextualMotors.clear();
       [ACTIVE_SESSION_KEY, ACTIVE_RUN_KEY, PENDING_EVENT_KEY, CONTEXT_MOTORS_KEY].forEach((key) => sessionStorage.removeItem(key));
-      navigate("/home");
-    });
+      navigate(destination);
+    };
+    this.root.querySelector('[data-action="finish-session"]')?.addEventListener("click", () => leave("/home"));
+    this.root.querySelector('[data-action="return-to-itinerary"]')?.addEventListener("click", (event) => leave("/itinerary/" + event.currentTarget.dataset.itineraryId));
   }
 
-  async createStandaloneSession(exerciseId) {
+  async createStandaloneSession(exerciseId, itineraryContext = null) {
     const exercise = findExercise(exerciseId);
     if (!exercise) return;
     await this.discardPreviousActiveSession();
@@ -870,6 +1013,11 @@ export class GimproApp {
       planned_duration_seconds: exercise.estimated_duration_seconds,
       focus: exercise.training_area.toLowerCase(),
       mode: "solo",
+      ...(itineraryContext ? {
+        itinerary_id: itineraryContext.id,
+        itinerary_step_id: itineraryContext.stepId,
+        itinerary_version: itineraryContext.contentVersion
+      } : {}),
       exercises: [
         {
           order: 1,
@@ -984,6 +1132,11 @@ export class GimproApp {
       this.activeSession.status = "completed";
       this.activeSession.stage = "summary";
       this.activeSession.completed_at = new Date().toISOString();
+      const itinerary = findItinerary(this.activeSession.itinerary_id);
+      if (itinerary && this.preferences.itineraryId === itinerary.id &&
+          this.preferences.itineraryStepId === this.activeSession.itinerary_step_id) {
+        this.preferences = savePreferences({ itineraryStepId: nextItineraryStepId(itinerary, this.activeSession.itinerary_step_id) });
+      }
       await this.persistActiveSession();
       navigate("/summary");
       return;

@@ -395,3 +395,27 @@ legend { margin-bottom: 0.65rem; color: var(--muted); font-size: 0.85rem; font-w
 /* Offline backup: touch-friendly actions on narrow screens. */
 .data-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .data-actions .button { flex: 1 1 10rem; }
+
+/* Itinerarios H3: progresion flexible y accesible sin indicadores de talento. */
+.itinerary-home { display: grid; gap: 1rem; padding: 1.5rem 0; }
+.itinerary-home p, .itinerary-card p, .itinerary-step p { margin-top: .55rem; color: var(--muted); }
+.itinerary-home__actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.itinerary-home__actions .button { flex: 1 1 10rem; }
+.itinerary-explore-link { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.itinerary-list { display: grid; gap: .85rem; }
+.itinerary-card { padding: 1.35rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.itinerary-card .button { width: 100%; }
+.itinerary-count { padding: .8rem 1rem; border-radius: var(--radius-sm); background: var(--surface-soft); font-weight: 650; }
+.itinerary-steps { display: grid; gap: .85rem; padding: 0; list-style: none; }
+.itinerary-step { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 1.2rem; background: var(--surface); }
+.itinerary-step--selected { border: 2px solid var(--accent-dark); background: #fff7f9; padding: calc(1.2rem - 1px); }
+.itinerary-step__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+.itinerary-step__status { font-size: .79rem; font-weight: 700; color: var(--muted); }
+.itinerary-step .text-button { margin-top: .5rem; }
+.itinerary-actions { margin-top: 1.6rem; padding-bottom: 1rem; }
+.itinerary-actions .button { width: 100%; }
+@media (min-width: 600px) {
+  .itinerary-home { grid-template-columns: 1fr auto; align-items: center; }
+  .itinerary-home__actions { max-width: 17rem; flex-direction: column; align-items: stretch; }
+  .itinerary-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
