@@ -8,6 +8,9 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -23,4 +26,23 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e
+      - name: End-to-end tests with diagnostics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set +e
+          pnpm exec playwright test --reporter=json > /tmp/gimpro-e2e.json 2>/tmp/gimpro-e2e.stderr
+          result=$?
+          if [ "$result" -ne 0 ] && [ -n "$PR_HEAD_SHA" ]; then
+            node scripts/ci-e2e-summary.mjs /tmp/gimpro-e2e.json > /tmp/gimpro-e2e-summary.txt
+            i=1
+            while IFS= read -r line && [ "$i" -le 8 ]; do
+              if [ -n "$line" ]; then
+                desc=${line:0:135}
+                gh api "repos/$GITHUB_REPOSITORY/statuses/$PR_HEAD_SHA" -f state=failure -f context="e2e-detail-$i" -f description="$desc" > /dev/null || true
+                i=$((i + 1))
+              fi
+            done < /tmp/gimpro-e2e-summary.txt
+          fi
+          exit "$result"
