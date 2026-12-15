@@ -5,10 +5,16 @@ import {
   listEventsForSession,
   listSessions,
   saveSession,
-  saveTrainingEvent
+  saveTrainingEvent,
+  DB_VERSION,
+  getActiveLocalProfile
 } from "../../src/storage/db.js";
 
 describe("almacenamiento local", () => {
+  it("mantiene un perfil local estable en el esquema v2", async () => {
+    expect(DB_VERSION).toBe(2);
+    expect((await getActiveLocalProfile()).id).toBe((await getActiveLocalProfile()).id);
+  });
   beforeEach(async () => {
     await clearDatabaseForTests();
   });

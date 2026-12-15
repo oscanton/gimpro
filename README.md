@@ -26,7 +26,8 @@ La primera vertical funcional ya cubre:
 - constructor determinista de sesiones de 5, 10 y 20 minutos;
 - flujo sesión → ejercicio → temporizador → autoevaluación → resumen;
 - repetición y avance de dificultad;
-- historial y progreso local en IndexedDB;
+- historial y progreso local en IndexedDB (v2, con perfil de invitado);
+- exportación/importación personal del historial en JSON sin cuenta;
 - PWA con precache y actualización no disruptiva;
 - generador local de motores con rareza, anti-repetición y ayuda contextual;
 - pruebas unitarias, E2E, offline y accesibilidad.
@@ -113,7 +114,7 @@ Source: GitHub Actions**. La URL prevista es:
 - `src/core/`: dominio y constructor de sesiones.
 - `src/core/motors/`: contrato y proveedor local de motores.
 - `src/ui/`: navegación y vistas.
-- `src/storage/`: IndexedDB y preferencias.
+- `src/storage/`: repositorio local, IndexedDB, identidad de invitado, copias y preferencias.
 - `src/pwa/`: registro y Service Worker.
 - `data/`: contenido pedagógico declarativo.
 - `tests/`: pruebas unitarias y flujos de navegador.

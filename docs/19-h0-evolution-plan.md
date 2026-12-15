@@ -91,3 +91,7 @@ No hay cambios funcionales ni de código en este hito.
 ## 9. Estado posterior al benchmark (rama de desarrollo, 2026-12-13)
 
 Se propone implementar H1-01, H1-02 y una primera parte de H2 reutilizando los stores existentes, sin añadir entidades ni modificar la versión de IndexedDB: recuperar la sesión activa, persistir ejecución y evaluación pendiente durante recargas, registrar dificultad percibida y observaciones textuales opcionales, y sugerir pasos de repetición, variación o simplificación. Las recomendaciones se basan en hechos registrados y requieren elección explícita. El reto diario local opcional se adelanta desde V0.5 como experimento UX independiente, sin gamificación. La integración final en main y los resultados de CI determinarán si estos hitos se consideran entregados.
+
+## 10. Consolidación de ramas (2026-12-15)
+
+Se combinan las propuestas de H0 (#2), base local preparada para cuentas (#3) y ciclo de práctica (#4) sobre los contratos existentes. Se debe conservar una única versión operativa en `main` una vez validada en CI la integración; las ramas anteriores representan historial de desarrollo, no productos alternativos. La adaptación de dificultad continúa como recomendación de usuario, nunca como juicio artístico. En el cierre de ejercicio se escribe el evento en IndexedDB antes de pasar a evaluación, preservando el mismo ID para la evaluación posterior. Pruebas y estado de publicación deben comprobarse en el commit final de integración.

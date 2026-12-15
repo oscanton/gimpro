@@ -54,3 +54,11 @@ documento registra la línea base de V0 y las decisiones posteriores a v0.1.0.
 - `difficulty` es una estimación normalizada de 1 a 5.
 - `progression_steps` es la secuencia pedagógica propia del ejercicio y puede contener entre tres y siete pasos.
 - La interfaz muestra etiquetas descriptivas y no una supuesta nota de talento.
+
+## Preparación para cuentas futuras (2026-12-11)
+
+- [x] ADR-005: identidad local y persistencia versionada sin login.
+- [x] Repositorio de entrenamiento desacoplado de la UI.
+- [x] Copia personal exportable/importable e idempotente, sin backend.
+- [ ] Autenticación y vínculo explícito de historial (futuro).
+- [ ] Sincronización, RLS, conflictos y bajas (futuro).

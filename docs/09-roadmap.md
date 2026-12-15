@@ -71,3 +71,9 @@ Favoritos y reto periódico no se adelantan a V0.
 ## Principio de roadmap
 
 No avanzar una fase porque sea tecnológicamente atractiva. Avanzar cuando la fase anterior haya validado comportamiento de entrenamiento y exista un caso de uso claro que la siguiente tecnología mejore.
+
+## Estado de consolidación — 2026-12-15
+
+- **Implementado en rama de integración (pendiente de validación/merge):** recuperación de sesiones, dificultad percibida y observaciones, repetición/variación, recomendaciones deterministas, reto diario opcional, perfil local v2 y exportación/importación JSON.
+- **Pendiente:** favoritos, descubrimientos pedagógicos más allá de notas, itinerarios declarativos, constructor manual grupal, ampliación de catálogo y piloto con improvisadores.
+- **Fuera de alcance de esta integración:** cuentas reales, backend, sincronización entre dispositivos, IA obligatoria o puntuación artística.

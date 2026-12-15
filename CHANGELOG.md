@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de Gimpro se documentan en este archivo.
 
+## [Sin publicar] — 2026-12-15
+
+### Integración de trabajo previo
+
+- Base local-first preparada para cuentas futuras, sin autenticación: IndexedDB v2, perfil invitado y migración sin cambiar los UUID.
+- Repositorio de entrenamiento desacoplado de la UI, estadísticas puras y copia JSON local explícita, aditiva e idempotente.
+- Consolidación de la auditoría técnica H0 y corrección de la ventana de pérdida de eventos al cerrar ejercicios.
+
 ## [Sin publicar] — 2026-12-13
 
 ### Mejorado (benchmark de entrenamiento artístico)
